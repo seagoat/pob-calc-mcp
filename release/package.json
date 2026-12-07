@@ -1,0 +1,17 @@
+{
+  "name": "pob-calc-mcp",
+  "version": "0.1.0",
+  "description": "Local headless Path of Building (PoB1 & PoB2) calculation MCP server using persistent LuaJIT workers.",
+  "type": "module",
+  "main": "release/dist/index.mjs",
+  "bin": {
+    "pob-calc-mcp": "release/dist/index.mjs"
+  },
+  "files": [
+    "release"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}
