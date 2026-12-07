@@ -4,3 +4,8 @@ dist/
 .DS_Store
 __pycache__/
 *.pyc
+
+# The release bundle is checked in on purpose (consumers install it prebuilt).
+!release/dist/
+!release/dist/**
+
