@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,6 +19,21 @@ export interface PobCalcConfig {
   idleTimeoutMs: number;
 }
 
+/**
+ * Shared copilot config written by poe-copilot's `scripts/setup.mjs`:
+ * `$POE_COPILOT_HOME/config.json` (default ~/.poe-copilot/config.json).
+ * It is the only place a user has to point at their Path of Building install.
+ */
+function readHomeConfig(): Record<string, unknown> {
+  const home = process.env.POE_COPILOT_HOME || path.join(os.homedir(), '.poe-copilot');
+  try {
+    const parsed = JSON.parse(fs.readFileSync(path.join(home, 'config.json'), 'utf8'));
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
 function firstExisting(candidates: Array<string | undefined>): string {
   for (const c of candidates) {
     if (c && fs.existsSync(c)) return c;
@@ -26,17 +42,30 @@ function firstExisting(candidates: Array<string | undefined>): string {
 }
 
 export function loadConfig(): PobCalcConfig {
+  const home = readHomeConfig();
+  const homePob = typeof home.pobDir === 'string' ? home.pobDir : undefined;
+  const homePob2 = typeof home.pob2Dir === 'string' ? home.pob2Dir : undefined;
+  const homeTranslate = typeof home.translateZhDir === 'string' ? home.translateZhDir : undefined;
+
   const pob1Root = firstExisting([
     process.env.POB1_ROOT,
+    process.env.POB_DIR,
+    homePob,
+    // Fallbacks for existing installs that predate the home config.
     'E:/worksrc/PathOfBuildingCommunity/PathOfBuilding',
-    'D:/PoeCharm/PathOfBuildingCommunity-Portable'
+    'D:/PoeCharm/PathOfBuildingCommunity-Portable',
+    path.join(os.homedir(), 'PoeCharm/PathOfBuildingCommunity-Portable')
   ]);
   const pob2Root = firstExisting([
     process.env.POB2_ROOT,
+    process.env.POB2_DIR,
+    homePob2,
     'E:/worksrc/PathOfBuildingCommunity/PathOfBuilding-PoE2'
   ]);
   const translateZhDir = firstExisting([
     process.env.POB_TRANSLATE_ZH_DIR,
+    homeTranslate,
+    homePob ? path.join(homePob, 'Data', 'Translate', 'zh-rCN') : undefined,
     'D:/PoeCharm/Data/Translate/zh-rCN'
   ]);
   const pythonExecutable = process.env.POB_PYTHON_EXE || 'python';
