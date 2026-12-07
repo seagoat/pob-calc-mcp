@@ -1,0 +1,24 @@
+{
+  "name": "pob-calc-mcp",
+  "version": "0.1.0",
+  "description": "Local headless Path of Building (PoB1 & PoB2) calculation MCP server using persistent LuaJIT workers.",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "pob-calc-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node --no-warnings dist/index.js",
+    "selftest": "node --no-warnings dist/index.js --selftest",
+    "test": "node --test dist/worker-pool.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.27.1",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "typescript": "^5.8.2"
+  }
+}
