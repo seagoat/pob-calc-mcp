@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -58,6 +59,18 @@ function firstValidPobRoot(candidates: Array<string | undefined>): string {
   return firstExisting(candidates);
 }
 
+/**
+ * The headless worker is driven by python + ctypes. Linux distros usually only ship
+ * `python3` on PATH, so hardcoding `python` made the worker fail to spawn there.
+ */
+function defaultPython(): string {
+  for (const candidate of ['python3', 'python']) {
+    const probe = spawnSync(candidate, ['--version'], { encoding: 'utf8' });
+    if (!probe.error && probe.status === 0) return candidate;
+  }
+  return 'python3';
+}
+
 export function loadConfig(): PobCalcConfig {
   const home = readHomeConfig();
   const homePob = typeof home.pobDir === 'string' ? home.pobDir : undefined;
@@ -92,7 +105,7 @@ export function loadConfig(): PobCalcConfig {
     path.join(os.homedir(), '.poe-copilot', 'translate', 'zh-rCN'),
     translateZhDir
   ]);
-  const pythonExecutable = process.env.POB_PYTHON_EXE || 'python';
+  const pythonExecutable = process.env.POB_PYTHON_EXE || defaultPython();
   const bootTimeoutMs = Number(process.env.POB_BOOT_TIMEOUT_MS) || 35_000;
   const requestTimeoutMs = Number(process.env.POB_REQUEST_TIMEOUT_MS) || 30_000;
   const idleTimeoutMs = Number(process.env.POB_IDLE_TIMEOUT_MS) || 10 * 60 * 1000;

@@ -13400,6 +13400,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
 var __filename = fileURLToPath(import.meta.url);
 var __dirname = path.dirname(__filename);
 var REPO_ROOT = path.resolve(__dirname, "..");
@@ -13428,6 +13429,13 @@ function firstValidPobRoot(candidates) {
     if (c && isHeadlessPobRoot(c)) return c;
   }
   return firstExisting(candidates);
+}
+function defaultPython() {
+  for (const candidate of ["python3", "python"]) {
+    const probe = spawnSync(candidate, ["--version"], { encoding: "utf8" });
+    if (!probe.error && probe.status === 0) return candidate;
+  }
+  return "python3";
 }
 function loadConfig() {
   const home = readHomeConfig();
@@ -13462,7 +13470,7 @@ function loadConfig() {
     path.join(os.homedir(), ".poe-copilot", "translate", "zh-rCN"),
     translateZhDir
   ]);
-  const pythonExecutable = process.env.POB_PYTHON_EXE || "python";
+  const pythonExecutable = process.env.POB_PYTHON_EXE || defaultPython();
   const bootTimeoutMs = Number(process.env.POB_BOOT_TIMEOUT_MS) || 35e3;
   const requestTimeoutMs = Number(process.env.POB_REQUEST_TIMEOUT_MS) || 3e4;
   const idleTimeoutMs = Number(process.env.POB_IDLE_TIMEOUT_MS) || 10 * 60 * 1e3;
