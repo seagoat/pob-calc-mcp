@@ -13438,8 +13438,9 @@ function loadConfig() {
     process.env.POB1_ROOT,
     process.env.POB_DIR,
     homePob,
-    // Fallbacks for existing installs that predate the home config or where pobDir is a portable GUI build.
-    "E:/worksrc/PathOfBuildingCommunity/PathOfBuilding",
+    // Where scripts/install-pob.mjs puts the auto-installed release source.
+    path.join(os.homedir(), ".poe-copilot", "pob", "poe1"),
+    // Legacy manual installs.
     "D:/PoeCharm/PathOfBuildingCommunity-Portable",
     path.join(os.homedir(), "PoeCharm/PathOfBuildingCommunity-Portable")
   ]);
@@ -13447,17 +13448,18 @@ function loadConfig() {
     process.env.POB2_ROOT,
     process.env.POB2_DIR,
     homePob2,
-    "E:/worksrc/PathOfBuildingCommunity/PathOfBuilding-PoE2"
+    path.join(os.homedir(), ".poe-copilot", "pob", "poe2")
   ]);
   const translateZhDir = firstExisting([
     process.env.POB_TRANSLATE_ZH_DIR,
     homeTranslate,
     homePob ? path.join(homePob, "Data", "Translate", "zh-rCN") : void 0,
+    path.join(os.homedir(), ".poe-copilot", "translate", "zh-rCN"),
     "D:/PoeCharm/Data/Translate/zh-rCN"
   ]);
   const translateZhDirPoe2 = firstExisting([
     process.env.POB2_TRANSLATE_ZH_DIR,
-    "E:/worksrc/PathOfBuildingCommunity/_bdanalysis/poe2_cn/data/translate/zh-rCN",
+    path.join(os.homedir(), ".poe-copilot", "translate", "zh-rCN"),
     translateZhDir
   ]);
   const pythonExecutable = process.env.POB_PYTHON_EXE || "python";
