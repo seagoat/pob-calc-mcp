@@ -513,7 +513,8 @@ export class PobWorkerPool {
       },
       Math.max(this.cfg.requestTimeoutMs, 60_000)
     );
-    return normalizeAndTranslateTreeScan(raw, this.cfg.translateZhDir);
+    const zhDir = opts.game === 'poe2' ? this.cfg.translateZhDirPoe2 : this.cfg.translateZhDir;
+    return normalizeAndTranslateTreeScan(raw, zhDir);
   }
 
   /**

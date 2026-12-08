@@ -13412,27 +13412,38 @@ function readHomeConfig() {
     return {};
   }
 }
+function isHeadlessPobRoot(dir) {
+  const srcWrapper = path.join(dir, "src", "HeadlessWrapper.lua");
+  const luaDll = process.platform === "win32" ? path.join(dir, "runtime", "lua51.dll") : path.join(dir, "runtime");
+  return fs.existsSync(srcWrapper) && fs.existsSync(luaDll);
+}
 function firstExisting(candidates) {
   for (const c of candidates) {
     if (c && fs.existsSync(c)) return c;
   }
   return candidates.find((c) => Boolean(c)) ?? "";
 }
+function firstValidPobRoot(candidates) {
+  for (const c of candidates) {
+    if (c && isHeadlessPobRoot(c)) return c;
+  }
+  return firstExisting(candidates);
+}
 function loadConfig() {
   const home = readHomeConfig();
   const homePob = typeof home.pobDir === "string" ? home.pobDir : void 0;
   const homePob2 = typeof home.pob2Dir === "string" ? home.pob2Dir : void 0;
   const homeTranslate = typeof home.translateZhDir === "string" ? home.translateZhDir : void 0;
-  const pob1Root = firstExisting([
+  const pob1Root = firstValidPobRoot([
     process.env.POB1_ROOT,
     process.env.POB_DIR,
     homePob,
-    // Fallbacks for existing installs that predate the home config.
+    // Fallbacks for existing installs that predate the home config or where pobDir is a portable GUI build.
     "E:/worksrc/PathOfBuildingCommunity/PathOfBuilding",
     "D:/PoeCharm/PathOfBuildingCommunity-Portable",
     path.join(os.homedir(), "PoeCharm/PathOfBuildingCommunity-Portable")
   ]);
-  const pob2Root = firstExisting([
+  const pob2Root = firstValidPobRoot([
     process.env.POB2_ROOT,
     process.env.POB2_DIR,
     homePob2,
@@ -13444,6 +13455,11 @@ function loadConfig() {
     homePob ? path.join(homePob, "Data", "Translate", "zh-rCN") : void 0,
     "D:/PoeCharm/Data/Translate/zh-rCN"
   ]);
+  const translateZhDirPoe2 = firstExisting([
+    process.env.POB2_TRANSLATE_ZH_DIR,
+    "E:/worksrc/PathOfBuildingCommunity/_bdanalysis/poe2_cn/data/translate/zh-rCN",
+    translateZhDir
+  ]);
   const pythonExecutable = process.env.POB_PYTHON_EXE || "python";
   const bootTimeoutMs = Number(process.env.POB_BOOT_TIMEOUT_MS) || 35e3;
   const requestTimeoutMs = Number(process.env.POB_REQUEST_TIMEOUT_MS) || 3e4;
@@ -13452,6 +13468,7 @@ function loadConfig() {
     pob1Root,
     pob2Root,
     translateZhDir,
+    translateZhDirPoe2,
     pythonExecutable,
     workerHostScript: path.join(REPO_ROOT, "runtime", "pob_worker_host.py"),
     workerLuaScript: path.join(REPO_ROOT, "runtime", "pob_worker.lua"),
@@ -22592,7 +22609,8 @@ var PobWorkerPool = class {
       },
       Math.max(this.cfg.requestTimeoutMs, 6e4)
     );
-    return normalizeAndTranslateTreeScan(raw, this.cfg.translateZhDir);
+    const zhDir = opts.game === "poe2" ? this.cfg.translateZhDirPoe2 : this.cfg.translateZhDir;
+    return normalizeAndTranslateTreeScan(raw, zhDir);
   }
   /**
    * Derive the dynamic node ids PoB assigns to socketed cluster-jewel passives.
