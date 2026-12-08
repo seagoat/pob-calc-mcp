@@ -29,5 +29,25 @@
     "onlyBuiltDependencies": [
       "esbuild"
     ]
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "path-of-exile",
+    "poe",
+    "poe2",
+    "path-of-building",
+    "pob",
+    "build-calculation",
+    "lua"
+  ],
+  "homepage": "https://github.com/seagoat/pob-calc-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/seagoat/pob-calc-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/seagoat/pob-calc-mcp/issues"
   }
 }
